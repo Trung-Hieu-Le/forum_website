@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{client/layouts/base}">
+<div th:fragment="content">
+    <div class="hangman-container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">Hangman Game</h4>
+                        <button class="btn btn-secondary btn-sm" onclick="window.location.href='/extensions'">
+                            <i class="fas fa-arrow-left me-2"></i>Back
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hangman Image -->
+                        <div class="text-center mb-4">
+                            <div id="hangman-image" class="hangman-display" style="min-height: 250px; display: flex; align-items: center; justify-content: center;">
+                                <!-- Hangman SVG will be rendered here -->
+                            </div>
+                            <p class="text-muted mt-2">Wrong guesses: <span id="wrong-guesses">0</span>/8</p>
+                        </div>
+                        
+                        <!-- Word Display -->
+                        <div class="text-center mb-4">
+                            <div id="word-display" class="word-display" style="font-size: 2rem; font-weight: bold; letter-spacing: 0.5rem; min-height: 60px; display: flex; align-items: center; justify-content: center;">
+                                <!-- Word will be displayed here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Game Status Messages -->
+                        <div id="game-status" class="text-center mb-4" style="min-height: 30px;">
+                            <!-- Status messages will appear here -->
+                        </div>
+                        
+                        <!-- Alphabet Buttons -->
+                        <div class="alphabet-container mb-4">
+                            <div id="alphabet-buttons" class="d-flex flex-wrap justify-content-center gap-2">
+                                <!-- Alphabet buttons will be generated here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="text-center">
+                            <button id="next-word-btn" class="btn btn-primary me-2" style="display: none;">
+                                <i class="fas fa-forward me-2"></i>Next Word
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .hangman-container {
+            padding: 2rem 0;
+        }
+        
+        .alphabet-container button {
+            min-width: 45px;
+            height: 45px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .alphabet-container button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .word-display {
+            font-family: 'Courier New', monospace;
+        }
+        
+        .hangman-display {
+            color: #667eea;
+        }
+        
+        #game-status {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .game-won {
+            color: #28a745;
+        }
+        
+        .game-lost {
+            color: #dc3545;
+        }
+    </style>
+    
+    <script th:src="@{/js/extensions/hangman.js}"></script>
+</div>
+</html>
+
