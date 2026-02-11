@@ -55,7 +55,7 @@
                 </th:block>
 
                 <div id="thread-list">
-                    <div th:each="thread : ${threads}" class="post-card card mb-3 shadow-sm">
+                    <div th:each="thread : ${threads}" class="post-card card mb-3 shadow-sm" th:attr="data-thread-id=${thread.id}">
                         <div class="card-body">
                             <!-- Post Header: Avatar, Username, Time, Edit Button -->
                             <div class="post-header d-flex align-items-center justify-content-between mb-3">
@@ -91,6 +91,52 @@
                             <div class="post-footer mt-3 pt-2 border-top">
                                 <span class="badge bg-secondary" th:text="${thread.topic.name}"></span>
                             </div>
+                            
+                            <!-- Comment Input Component -->
+                            <th:block th:if="${userAuth != null}">
+                                <div class="comment-input-component mt-3 pt-3 border-top" th:attr="data-thread-id=${thread.id}">
+                                    <div class="d-flex align-items-start">
+                                        <div class="comment-avatar-wrapper me-2">
+                                            <img th:src="@{${'/avatar/' + (userAuth.avatar != null ? userAuth.avatar : 'default-avatar.png')}}" 
+                                                 alt="Avatar" 
+                                                 class="comment-avatar rounded-circle"
+                                                 onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+                                        </div>
+                                        <div class="comment-input-wrapper flex-grow-1 position-relative">
+                                            <div class="comment-textarea-container">
+                                                <textarea class="comment-textarea form-control" 
+                                                          th:placeholder="#{comment.placeholder(${userAuth.username})}"
+                                                          th:attr="data-thread-id=${thread.id}"
+                                                          rows="1"></textarea>
+                                                <div class="comment-textarea-actions">
+                                                    <button type="button" 
+                                                            class="comment-action-btn" 
+                                                            th:title="#{comment.emojiButton}"
+                                                            data-bs-toggle="tooltip">
+                                                        <i class="far fa-smile"></i>
+                                                    </button>
+                                                    <button type="button" 
+                                                            class="comment-action-btn" 
+                                                            th:title="#{comment.imageButton}"
+                                                            data-bs-toggle="tooltip">
+                                                        <i class="far fa-image"></i>
+                                                    </button>
+                                                    <input type="file" 
+                                                           class="comment-file-input d-none" 
+                                                           accept="image/*"
+                                                           th:attr="data-thread-id=${thread.id}">
+                                                    <button type="button" 
+                                                            class="comment-submit-btn" 
+                                                            th:attr="data-thread-id=${thread.id}"
+                                                            disabled>
+                                                        <i class="fas fa-paper-plane"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th:block>
                         </div>
                     </div>
                 </div>
@@ -155,7 +201,8 @@
         window.userAuth = {
             id: /*[[${userAuth.id}]]*/ null,
             username: /*[[${userAuth.username}]]*/ '',
-            fullname: /*[[${userAuth.fullname}]]*/ ''
+            fullname: /*[[${userAuth.fullname}]]*/ '',
+            avatar: /*[[${userAuth.avatar}]]*/ null
         };
         /*[/]*/
         /*[# th:if="${userAuth == null}"]*/
@@ -182,10 +229,19 @@
             postUpdateSuccess: /*[[#{home.post.update.success}]]*/ 'Post updated successfully!',
             postUpdateError: /*[[#{home.post.update.error}]]*/ 'An error occurred while updating post',
             postUpdateSubmit: /*[[#{home.post.update.submit}]]*/ 'Update',
-            postUpdateSubmitLoading: /*[[#{home.post.update.submit.loading}]]*/ 'Updating...'
+            postUpdateSubmitLoading: /*[[#{home.post.update.submit.loading}]]*/ 'Updating...',
+            commentSuccess: /*[[#{comment.success}]]*/ 'Comment posted!',
+            commentError: /*[[#{comment.error}]]*/ 'Error posting comment',
+            commentPlaceholder: /*[[#{comment.placeholder('username')}]]*/ 'Comment as username...',
+            commentShowMore: /*[[#{comment.showMore}]]*/ 'Show more',
+            commentShowLess: /*[[#{comment.showLess}]]*/ 'Show less',
+            commentEmojiButton: /*[[#{comment.emojiButton}]]*/ 'Emoji',
+            commentImageButton: /*[[#{comment.imageButton}]]*/ 'Choose file',
+            commentUploadDeveloping: /*[[#{comment.uploadDeveloping}]]*/ 'File upload feature is under development'
         };
     </script>
     <script th:src="@{/js/quill-editor.js}"></script>
+    <script th:src="@{/js/comment.js}"></script>
     <script th:src="@{/js/home.js}"></script>
     <script th:src="@{/js/infinite-scroll.js}"></script>
 </div>

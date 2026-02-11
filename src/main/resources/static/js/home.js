@@ -83,6 +83,12 @@ $(document).ready(function() {
                     // Render posts (newest first, so they appear at the top)
                     data.content.forEach(function(thread) {
                         threadList.append(renderPost(thread));
+                        // Load comments for each post after rendering
+                        if (thread.id && typeof window.loadComments === 'function') {
+                            setTimeout(function() {
+                                window.loadComments(thread.id);
+                            }, 50);
+                        }
                     });
                 } else {
                     const emptyMessage = window.messages ? window.messages.postEmpty : 'No posts yet';
@@ -150,6 +156,7 @@ $(document).ready(function() {
                     <div class="post-footer mt-3 pt-2 border-top">
                         <span class="badge bg-secondary">${escapeHtml(topic.name || '')}</span>
                     </div>
+                    ${window.userAuth && typeof window.renderCommentInput === 'function' ? window.renderCommentInput(thread.id, window.userAuth) : ''}
                 </div>
             </div>
         `;

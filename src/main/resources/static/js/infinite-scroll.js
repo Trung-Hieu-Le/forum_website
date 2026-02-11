@@ -76,6 +76,7 @@ $(document).ready(function() {
                     <div class="post-footer mt-3 pt-2 border-top">
                         <span class="badge bg-secondary">${escapeHtml(topic.name || '')}</span>
                     </div>
+                    ${window.userAuth && typeof window.renderCommentInput === 'function' ? window.renderCommentInput(thread.id, window.userAuth) : ''}
                 </div>
             </div>
         `;
@@ -94,6 +95,12 @@ $(document).ready(function() {
                     if (data.content && data.content.length > 0) {
                         data.content.forEach(function(thread) {
                             $('#thread-list').append(renderPost(thread));
+                            // Load comments for each post after rendering
+                            if (thread.id && typeof window.loadComments === 'function') {
+                                setTimeout(function() {
+                                    window.loadComments(thread.id);
+                                }, 50);
+                            }
                         });
                     }
                     totalPages = data.totalPages;
