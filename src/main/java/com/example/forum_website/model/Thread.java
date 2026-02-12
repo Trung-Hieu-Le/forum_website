@@ -37,4 +37,8 @@ public class Thread {
     private Long groupId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    public User getAuthor() {
+        return this.user;
+    }
 }

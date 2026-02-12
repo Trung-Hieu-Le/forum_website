@@ -31,6 +31,9 @@ public class CommentController {
 
     @Autowired
     private MessageUtil messageUtil;
+    
+    @Autowired
+    private com.example.forum_website.service.NotificationService notificationService;
 
     @PostMapping("/api/comments")
     @ResponseBody
@@ -51,6 +54,15 @@ public class CommentController {
         }
         try {
             Comment comment = commentService.createComment(createCommentDto);
+            
+            // Send real-time notification to all users
+            notificationService.notifyNewComment(
+                comment.getThread().getId(),
+                comment.getId(),
+                comment.getThread().getTitle(),
+                comment.getAuthor().getUsername()
+            );
+            
             String message = messageUtil.getMessage("comment.success", null);
             Map<String, Object> data = new java.util.HashMap<>();
             data.put("commentId", comment.getId());

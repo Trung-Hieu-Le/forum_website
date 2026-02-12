@@ -57,7 +57,7 @@
                 <div id="thread-list">
                     <div th:each="thread : ${threads}" class="post-card card mb-3 shadow-sm" th:attr="data-thread-id=${thread.id}">
                         <div class="card-body">
-                            <!-- Post Header: Avatar, Username, Time, Edit Button -->
+                            <!-- Post Header: Avatar, Username, Time, Actions -->
                             <div class="post-header d-flex align-items-center justify-content-between mb-3">
                                 <div class="d-flex align-items-center">
                                     <img th:src="@{${'/avatar/' + (thread.user.avatar != null ? thread.user.avatar : 'default-avatar.png')}}" 
@@ -70,22 +70,29 @@
                                                th:text="${#temporals.format(thread.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
                                     </div>
                                 </div>
-                                <div class="post-actions">
-                                    <th:block th:if="${userAuth != null && userAuth?.id != null && userAuth?.id == thread.user.id}">
-                                        <button class="btn btn-sm btn-outline-secondary edit-post-btn" 
-                                                th:data-thread-id="${thread.id}"
-                                                th:title="#{home.post.edit}">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                    </th:block>
-                                </div>
+                                <!-- Thread Actions (Ellipsis Menu) -->
+                                <div th:replace="~{client/components/thread-actions :: thread-actions-home(${thread}, ${userAuth})}"></div>
                             </div>
                             
                             <!-- Post Title -->
-                            <h5 class="post-title mb-2" th:text="${thread.title}"></h5>
+                            <h5 class="post-title mb-2">
+                                <a th:href="@{/thread/{id}(id=${thread.id})}" 
+                                   th:text="${thread.title}"
+                                   class="text-decoration-none text-dark thread-title-link hover-underline"></a>
+                            </h5>
                             
                             <!-- Post Content -->
                             <div class="post-content mb-2" th:utext="${thread.content}"></div>
+                            
+                            <style>
+                                .thread-title-link {
+                                    transition: color 0.2s;
+                                }
+                                .thread-title-link:hover {
+                                    color: #0d6efd !important;
+                                    text-decoration: underline !important;
+                                }
+                            </style>
                             
                             <!-- Post Footer: Topic Tag -->
                             <div class="post-footer mt-3 pt-2 border-top">
@@ -93,50 +100,7 @@
                             </div>
                             
                             <!-- Comment Input Component -->
-                            <th:block th:if="${userAuth != null}">
-                                <div class="comment-input-component mt-3 pt-3 border-top" th:attr="data-thread-id=${thread.id}">
-                                    <div class="d-flex align-items-start">
-                                        <div class="comment-avatar-wrapper me-2">
-                                            <img th:src="@{${'/avatar/' + (userAuth.avatar != null ? userAuth.avatar : 'default-avatar.png')}}" 
-                                                 alt="Avatar" 
-                                                 class="comment-avatar rounded-circle"
-                                                 onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
-                                        </div>
-                                        <div class="comment-input-wrapper flex-grow-1 position-relative">
-                                            <div class="comment-textarea-container">
-                                                <textarea class="comment-textarea form-control" 
-                                                          th:placeholder="#{comment.placeholder(${userAuth.username})}"
-                                                          th:attr="data-thread-id=${thread.id}"
-                                                          rows="1"></textarea>
-                                                <div class="comment-textarea-actions">
-                                                    <button type="button" 
-                                                            class="comment-action-btn" 
-                                                            th:title="#{comment.emojiButton}"
-                                                            data-bs-toggle="tooltip">
-                                                        <i class="far fa-smile"></i>
-                                                    </button>
-                                                    <button type="button" 
-                                                            class="comment-action-btn" 
-                                                            th:title="#{comment.imageButton}"
-                                                            data-bs-toggle="tooltip">
-                                                        <i class="far fa-image"></i>
-                                                    </button>
-                                                    <input type="file" 
-                                                           class="comment-file-input d-none" 
-                                                           accept="image/*"
-                                                           th:attr="data-thread-id=${thread.id}">
-                                                    <button type="button" 
-                                                            class="comment-submit-btn" 
-                                                            th:attr="data-thread-id=${thread.id}"
-                                                            disabled>
-                                                        <i class="fas fa-paper-plane"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </th:block>
+                            <div th:replace="~{client/components/comment-input :: comment-input(${thread.id}, ${userAuth})}"></div>
                         </div>
                     </div>
                 </div>
@@ -152,49 +116,8 @@
         </div>
     </div>
     
-    <!-- Edit Post Modal -->
-    <div class="modal fade" id="editPostModal" tabindex="-1" aria-labelledby="editPostModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPostModalLabel" th:text="#{home.post.update.title}">Edit Post</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="edit-post-form">
-                        <input type="hidden" id="edit-thread-id">
-                        <div class="mb-3">
-                            <label for="edit-post-title" class="form-label" th:text="#{home.post.title.placeholder}">Post title...</label>
-                            <input type="text" 
-                                   class="form-control" 
-                                   id="edit-post-title" 
-                                   th:placeholder="#{home.post.title.placeholder}"
-                                   required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-post-editor" class="form-label">Content</label>
-                            <div id="edit-post-editor" style="min-height: 200px;"></div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-post-topic" class="form-label" th:text="#{home.post.topic.placeholder}">Choose topic...</label>
-                            <select class="form-select" id="edit-post-topic" required>
-                                <option value="" th:text="#{home.post.topic.placeholder}">Choose topic...</option>
-                                <option th:each="topic : ${topics}" 
-                                        th:value="${topic.id}" 
-                                        th:text="${topic.name}"></option>
-                            </select>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" th:text="#{settings.profile.button.cancel}">Cancel</button>
-                    <button type="button" class="btn btn-primary" id="update-post-btn">
-                        <i class="fas fa-save me-2"></i><span th:text="#{home.post.update.submit}">Update</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Edit Thread Modal -->
+    <div th:replace="~{client/components/edit-thread-modal :: edit-thread-modal(${topics})}"></div>
     <script th:inline="javascript">
         // Pass userAuth to JavaScript if available
         /*[# th:if="${userAuth != null}"]*/
@@ -211,8 +134,12 @@
         window.currentPage = /*[[${currentPage}]]*/ 0;
         window.totalPages = /*[[${totalPages}]]*/ 0;
         
-        // Pass locale messages to JavaScript
+        // Pass locale messages to JavaScript (including thread actions)
         window.messages = {
+            threadActionConfirmDelete: /*[[#{thread.action.confirmDelete}]]*/ 'Are you sure?',
+            threadActionDeleteSuccess: /*[[#{thread.action.deleteSuccess}]]*/ 'Deleted',
+            threadActionDeleteError: /*[[#{thread.action.deleteError}]]*/ 'Delete failed',
+            threadActionLoadError: /*[[#{thread.action.loadError}]]*/ 'Load failed',
             postTitlePlaceholder: /*[[#{home.post.title.placeholder}]]*/ 'Post title...',
             postTopicPlaceholder: /*[[#{home.post.topic.placeholder}]]*/ 'Choose topic...',
             postSubmit: /*[[#{home.post.submit}]]*/ 'Post',
@@ -241,6 +168,7 @@
         };
     </script>
     <script th:src="@{/js/quill-editor.js}"></script>
+    <script th:src="@{/js/thread-actions.js}"></script>
     <script th:src="@{/js/comment.js}"></script>
     <script th:src="@{/js/home.js}"></script>
     <script th:src="@{/js/infinite-scroll.js}"></script>

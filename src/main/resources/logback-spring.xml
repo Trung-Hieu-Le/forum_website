@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
     <!-- Define properties -->
-    <property name="LOG_PATH" value="logs"/>
+    <property name="LOG_PATH" value="forum_website/logs"/>
     <property name="MAX_FILE_SIZE" value="10MB"/>
     <property name="MAX_HISTORY" value="365"/>
 

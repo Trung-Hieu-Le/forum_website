@@ -33,5 +33,9 @@ public class Comment {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    public User getAuthor() {
+        return this.user;
+    }
 }
 

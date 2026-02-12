@@ -2,85 +2,28 @@ $(document).ready(function() {
     // Constants
     const COMMENT_TRUNCATE_LENGTH = 250;
     
-    // Function to render comment input component (Facebook style with textarea)
-    window.renderCommentInput = function(threadId, userAuth) {
-        // Only render if user is logged in
-        if (!userAuth || !userAuth.username) {
-            return '';
-        }
-        
-        const avatar = userAuth.avatar 
-            ? '/avatar/' + userAuth.avatar 
-            : '/avatar/default-avatar.png';
-        const username = userAuth.username || '';
-        const placeholder = window.messages && window.messages.commentPlaceholder 
-            ? window.messages.commentPlaceholder.replace('{0}', username)
-            : `Comment as ${username}...`;
-        const emojiTitle = window.messages?.commentEmojiButton || 'Emoji';
-        const imageTitle = window.messages?.commentImageButton || 'Choose file';
-        
-        return `
-            <div class="comment-input-component mt-3 pt-3 border-top" data-thread-id="${threadId}">
-                <div class="d-flex align-items-start">
-                    <div class="comment-avatar-wrapper me-2">
-                        <img src="${avatar}" 
-                             alt="Avatar" 
-                             class="comment-avatar rounded-circle"
-                             onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
-                    </div>
-                    <div class="comment-input-wrapper flex-grow-1 position-relative">
-                        <div class="comment-textarea-container">
-                            <textarea class="comment-textarea form-control" 
-                                      placeholder="${placeholder}"
-                                      data-thread-id="${threadId}"
-                                      rows="1"></textarea>
-                            <div class="comment-textarea-actions">
-                                <button type="button" 
-                                        class="comment-action-btn" 
-                                        title="${emojiTitle}"
-                                        data-bs-toggle="tooltip">
-                                    <i class="far fa-smile"></i>
-                                </button>
-                                <button type="button" 
-                                        class="comment-action-btn" 
-                                        title="${imageTitle}"
-                                        data-bs-toggle="tooltip">
-                                    <i class="far fa-image"></i>
-                                </button>
-                                <input type="file" 
-                                       class="comment-file-input d-none" 
-                                       accept="image/*"
-                                       data-thread-id="${threadId}">
-                                <button type="button" 
-                                        class="comment-submit-btn" 
-                                        data-thread-id="${threadId}"
-                                        disabled>
-                                    <i class="fas fa-paper-plane"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-    };
-
-    // Function to render comment list
+    // Function to render comment list using TimeUtils
     window.renderCommentList = function(comments, threadId) {
         if (!comments || comments.length === 0) {
             return '';
         }
 
+        const messages = window.notificationMessages || window.threadMessages || window.messages || {};
         let commentsHtml = '<div class="comment-list mt-3 pt-3 border-top" data-thread-id="' + threadId + '">';
         
         comments.forEach(function(comment) {
-            const user = comment.user || {};
+            const user = comment.user || comment.author || {};
             const avatar = user.avatar ? '/avatar/' + user.avatar : '/avatar/default-avatar.png';
-            const username = user.username || 'Unknown';
-            const createdAt = comment.createdAt ? formatCommentDateTime(comment.createdAt) : '';
+            const username = user.username || user.fullname || 'Unknown';
+            
+            // Use TimeUtils for relative time formatting
+            const createdAt = comment.createdAt 
+                ? (window.TimeUtils ? window.TimeUtils.formatRelativeTime(comment.createdAt, messages) : comment.createdAt)
+                : '';
+            
             const content = escapeHtml(comment.content || '');
             const shouldTruncate = content.length > COMMENT_TRUNCATE_LENGTH;
-            const showMoreText = window.messages?.commentShowMore || 'Show more';
+            const showMoreText = messages.commentShowMore || 'Show more';
             const truncatedContent = shouldTruncate ? content.substring(0, COMMENT_TRUNCATE_LENGTH) + '...' : content;
             
             commentsHtml += `
@@ -95,7 +38,9 @@ $(document).ready(function() {
                         <div class="comment-item-content">
                             <div class="comment-item-header mb-1">
                                 <strong class="comment-username">${username}</strong>
-                                <small class="text-muted ms-2">${createdAt}</small>
+                                <small class="text-muted ms-2">
+                                    <i class="far fa-clock"></i> ${createdAt}
+                                </small>
                             </div>
                             <div class="comment-item-body" 
                                  data-comment-id="${comment.id}" 
@@ -112,17 +57,6 @@ $(document).ready(function() {
         return commentsHtml;
     };
 
-    // Helper function to format comment datetime
-    function formatCommentDateTime(dateString) {
-        const date = new Date(dateString);
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
-    }
-
     // Helper function to escape HTML
     function escapeHtml(text) {
         if (!text) return '';
@@ -137,7 +71,6 @@ $(document).ready(function() {
     }
 
     // Make functions globally available
-    window.formatCommentDateTime = formatCommentDateTime;
     window.escapeHtml = escapeHtml;
 
     // Auto-resize textarea

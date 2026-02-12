@@ -121,15 +121,77 @@ $(document).ready(function() {
         const createdAt = thread.createdAt ? formatDateTime(thread.createdAt) : '';
         const canEdit = window.userAuth && window.userAuth.id === user.id;
         
-        let editButton = '';
+        // Render ellipsis dropdown menu for thread actions
+        let actionsDropdown = '';
         if (canEdit) {
-            const editTitle = window.messages ? window.messages.postEdit : 'Edit';
-            editButton = `
-                <button class="btn btn-sm btn-outline-secondary edit-post-btn" 
-                        data-thread-id="${thread.id}"
-                        title="${editTitle}">
-                    <i class="fas fa-edit"></i>
-                </button>
+            actionsDropdown = `
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-link text-muted p-0" 
+                            type="button" 
+                            id="threadActions${thread.id}"
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="threadActions${thread.id}">
+                        <li>
+                            <a class="dropdown-item edit-thread-btn" 
+                               href="#" 
+                               data-thread-id="${thread.id}">
+                                <i class="fas fa-edit me-2"></i>
+                                Edit
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger delete-thread-btn" 
+                               href="#" 
+                               data-thread-id="${thread.id}">
+                                <i class="fas fa-trash me-2"></i>
+                                Delete
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            `;
+        }
+        
+        // Render comment input component
+        let commentInput = '';
+        if (window.userAuth) {
+            const userAvatar = window.userAuth.avatar ? '/avatar/' + window.userAuth.avatar : '/avatar/default-avatar.png';
+            const placeholder = window.messages?.commentPlaceholder?.replace('{0}', window.userAuth.username) || `Comment as ${window.userAuth.username}...`;
+            commentInput = `
+                <div class="comment-input-component mt-3 pt-3 border-top" data-thread-id="${thread.id}">
+                    <div class="d-flex align-items-start">
+                        <div class="comment-avatar-wrapper me-2">
+                            <img src="${userAvatar}" 
+                                 alt="Avatar" 
+                                 class="comment-avatar rounded-circle"
+                                 onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+                        </div>
+                        <div class="comment-input-wrapper flex-grow-1 position-relative">
+                            <div class="comment-textarea-container">
+                                <textarea class="comment-textarea form-control" 
+                                          placeholder="${placeholder}"
+                                          data-thread-id="${thread.id}"
+                                          rows="1"></textarea>
+                                <div class="comment-textarea-actions">
+                                    <button type="button" class="comment-action-btn" title="${window.messages?.commentEmojiButton || 'Emoji'}">
+                                        <i class="far fa-smile"></i>
+                                    </button>
+                                    <button type="button" class="comment-action-btn" title="${window.messages?.commentImageButton || 'Choose file'}">
+                                        <i class="far fa-image"></i>
+                                    </button>
+                                    <input type="file" class="comment-file-input d-none" accept="image/*" data-thread-id="${thread.id}">
+                                    <button type="button" class="comment-submit-btn" data-thread-id="${thread.id}" disabled>
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             `;
         }
         
@@ -147,16 +209,18 @@ $(document).ready(function() {
                                 <small class="text-muted post-time">${createdAt}</small>
                             </div>
                         </div>
-                        <div class="post-actions">
-                            ${editButton}
-                        </div>
+                        ${actionsDropdown}
                     </div>
-                    <h5 class="post-title mb-2">${escapeHtml(thread.title || '')}</h5>
+                    <h5 class="post-title mb-2">
+                        <a href="/thread/${thread.id}" class="text-decoration-none text-dark thread-title-link hover-underline">
+                            ${escapeHtml(thread.title || '')}
+                        </a>
+                    </h5>
                     <div class="post-content mb-2">${thread.content || ''}</div>
                     <div class="post-footer mt-3 pt-2 border-top">
                         <span class="badge bg-secondary">${escapeHtml(topic.name || '')}</span>
                     </div>
-                    ${window.userAuth && typeof window.renderCommentInput === 'function' ? window.renderCommentInput(thread.id, window.userAuth) : ''}
+                    ${commentInput}
                 </div>
             </div>
         `;
@@ -188,113 +252,7 @@ $(document).ready(function() {
     // Make renderPost available globally for infinite scroll
     window.renderPost = renderPost;
     
-    // Initialize Quill editor for edit modal
-    let editQuill = null;
-    const editModal = new bootstrap.Modal(document.getElementById('editPostModal'));
-    
-    // Handle edit button click
-    $(document).on('click', '.edit-post-btn', function() {
-        const threadId = $(this).data('thread-id');
-        loadThreadForEdit(threadId);
-    });
-    
-    // Function to load thread data for editing
-    function loadThreadForEdit(threadId) {
-        $.ajax({
-            url: '/api/threads/' + threadId,
-            type: 'GET',
-            success: function(response) {
-                if (response.status === 'ok' && response.data && response.data.thread) {
-                    const thread = response.data.thread;
-                    
-                    // Set form values
-                    $('#edit-thread-id').val(thread.id);
-                    $('#edit-post-title').val(thread.title);
-                    $('#edit-post-topic').val(thread.topic.id);
-                    
-                    // Initialize Quill editor if not already initialized
-                    if (!editQuill) {
-                        editQuill = initQuillEditor('#edit-post-editor');
-                    }
-                    
-                    // Set Quill content
-                    setQuillContent(editQuill, thread.content);
-                    
-                    // Show modal
-                    editModal.show();
-                } else {
-                    const errorMessage = window.messages ? window.messages.postErrorLoad : 'Unable to load post';
-                    showToast('error', errorMessage);
-                }
-            },
-            error: function() {
-                const errorMessage = window.messages ? window.messages.postErrorLoad : 'Unable to load post';
-                showToast('error', errorMessage);
-            }
-        });
-    }
-    
-    // Handle update button click
-    $('#update-post-btn').on('click', function() {
-        const threadId = $('#edit-thread-id').val();
-        const title = $('#edit-post-title').val().trim();
-        const content = getQuillContent(editQuill);
-        const topicId = $('#edit-post-topic').val();
-        
-        if (!title) {
-            showToast('error', window.messages ? window.messages.postValidationTitleRequired : 'Please enter post title');
-            return;
-        }
-        
-        if (!topicId) {
-            showToast('error', window.messages ? window.messages.postValidationTopicRequired : 'Please select a topic');
-            return;
-        }
-        
-        // Disable update button
-        const updateBtn = $('#update-post-btn');
-        const updateLoadingText = window.messages ? window.messages.postUpdateSubmitLoading : 'Updating...';
-        updateBtn.prop('disabled', true);
-        updateBtn.html('<span class="spinner-border spinner-border-sm me-2"></span>' + updateLoadingText);
-        
-        $.ajax({
-            url: '/api/threads/' + threadId,
-            type: 'PUT',
-            contentType: 'application/json',
-            data: JSON.stringify({
-                title: title,
-                content: content,
-                topicId: parseInt(topicId)
-            }),
-            success: function(response) {
-                if (response.status === 'ok') {
-                    // Close modal
-                    editModal.hide();
-                    
-                    // Reload posts
-                    reloadPosts();
-                    
-                    const successMessage = window.messages ? window.messages.postUpdateSuccess : 'Post updated successfully!';
-                    showToast('success', response.message || successMessage);
-                } else {
-                    const errorMessage = window.messages ? window.messages.postError : 'An error occurred';
-                    showToast('error', response.message || errorMessage);
-                }
-            },
-            error: function(xhr) {
-                let errorMessage = window.messages ? window.messages.postUpdateError : 'An error occurred while updating post';
-                if (xhr.responseJSON && xhr.responseJSON.message) {
-                    errorMessage = xhr.responseJSON.message;
-                }
-                showToast('error', errorMessage);
-            },
-            complete: function() {
-                const updateText = window.messages ? window.messages.postUpdateSubmit : 'Update';
-                updateBtn.prop('disabled', false);
-                updateBtn.html('<i class="fas fa-save me-2"></i>' + updateText);
-            }
-        });
-    });
+    // Note: Edit and delete thread functionality moved to thread-actions.js
     
     // Reset form when modal is hidden
     $('#editPostModal').on('hidden.bs.modal', function() {

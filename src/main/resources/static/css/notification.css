@@ -1,0 +1,153 @@
+/* Notification Toast Styles */
+.notification-toast {
+    min-width: 350px;
+    max-width: 400px;
+}
+
+.notification-toast .toast-header {
+    color: white;
+    border-bottom: none;
+}
+
+.notification-toast .toast-header.bg-primary {
+    background-color: #0d6efd !important;
+}
+
+.notification-toast .toast-header.bg-info {
+    background-color: #0dcaf0 !important;
+}
+
+.notification-toast .toast-header.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
+
+.notification-toast .toast-header.bg-secondary {
+    background-color: #6c757d !important;
+}
+
+.notification-toast .toast-body {
+    padding: 1rem;
+}
+
+.notification-toast .toast-body a {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.notification-toast .toast-body a:hover {
+    text-decoration: underline;
+}
+
+/* Notification Badge */
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #dc3545;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: bold;
+    display: none;
+}
+
+/* Notification Bell Animation */
+@keyframes ring {
+    0% { transform: rotate(0deg); }
+    10% { transform: rotate(15deg); }
+    20% { transform: rotate(-15deg); }
+    30% { transform: rotate(10deg); }
+    40% { transform: rotate(-10deg); }
+    50% { transform: rotate(0deg); }
+}
+
+.notification-bell.ringing {
+    animation: ring 0.5s ease-in-out;
+}
+
+/* Toast Container */
+.toast-container.notification-container {
+    z-index: 9999;
+}
+
+/* Connection Status Indicator */
+.ws-status {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    display: none;
+    z-index: 9998;
+}
+
+.ws-status.connected {
+    background-color: #28a745;
+    color: white;
+}
+
+.ws-status.disconnected {
+    background-color: #dc3545;
+    color: white;
+}
+
+.ws-status.connecting {
+    background-color: #ffc107;
+    color: #000;
+}
+
+/* Pulse animation for new notifications */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(13, 110, 253, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(13, 110, 253, 0);
+    }
+}
+
+.notification-pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Unread notification styling */
+.unread-notification {
+    background-color: #e7f3ff;
+    font-weight: 500;
+}
+
+.unread-notification:hover {
+    background-color: #d0e7ff;
+}
+
+.unread-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #0d6efd;
+    border-radius: 50%;
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+/* Notification dropdown styling */
+.notification-dropdown {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+
+

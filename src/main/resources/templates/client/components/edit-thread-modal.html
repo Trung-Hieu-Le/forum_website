@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Edit Thread Modal -->
+<div th:fragment="edit-thread-modal(topics)" 
+     class="modal fade" 
+     id="editThreadModal" 
+     tabindex="-1" 
+     aria-labelledby="editThreadModalLabel" 
+     aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editThreadModalLabel" th:text="#{home.post.update.title}">Edit Post</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-thread-form">
+                    <input type="hidden" id="edit-thread-id">
+                    <div class="mb-3">
+                        <label for="edit-thread-title" class="form-label" th:text="#{home.post.title.placeholder}">Post title...</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="edit-thread-title" 
+                               th:placeholder="#{home.post.title.placeholder}"
+                               required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-thread-editor" class="form-label">Content</label>
+                        <div id="edit-thread-editor" style="min-height: 200px;"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-thread-topic" class="form-label" th:text="#{home.post.topic.placeholder}">Choose topic...</label>
+                        <select class="form-select" id="edit-thread-topic" required>
+                            <option value="" th:text="#{home.post.topic.placeholder}">Choose topic...</option>
+                            <option th:each="topic : ${topics}" 
+                                    th:value="${topic.id}" 
+                                    th:text="${topic.name}"></option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" th:text="#{settings.profile.button.cancel}">Cancel</button>
+                <button type="button" class="btn btn-primary" id="update-thread-btn">
+                    <i class="fas fa-save me-2"></i><span th:text="#{home.post.update.submit}">Update</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</html>
+

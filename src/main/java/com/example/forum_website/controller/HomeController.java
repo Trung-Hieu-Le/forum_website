@@ -43,6 +43,9 @@ public class HomeController {
 
     @Autowired
     private MessageUtil messageUtil;
+    
+    @Autowired
+    private com.example.forum_website.service.NotificationService notificationService;
 
     @Value("${thread.page.size:" + AppConstants.DEFAULT_THREAD_PAGE_SIZE + "}")
     private int pageSize;
@@ -56,6 +59,20 @@ public class HomeController {
         model.addAttribute("currentPage", 0);
         model.addAttribute("totalPages", threads.getTotalPages());
         return "client/home";
+    }
+
+    @GetMapping("/thread/{id}")
+    public String threadDetail(@PathVariable Long id, Model model) {
+        try {
+            Thread thread = threadService.getThreadById(id);
+            model.addAttribute("thread", thread);
+            model.addAttribute("title", thread.getTitle());
+            return "client/thread-detail";
+        } catch (Exception e) {
+            log.error("Error fetching thread detail: {}", e.getMessage());
+            model.addAttribute("error", "Không tìm thấy bài viết");
+            return "redirect:/";
+        }
     }
 
     @GetMapping("/api/threads")
@@ -106,6 +123,14 @@ public class HomeController {
         }
         try {
             Thread thread = threadService.createThread(createThreadDto);
+            
+            // Send real-time notification to all users
+            notificationService.notifyNewThread(
+                thread.getId(), 
+                thread.getTitle(), 
+                thread.getAuthor().getUsername()
+            );
+            
             String message = messageUtil.getMessage("home.post.success", null);
             Map<String, Object> data = new java.util.HashMap<>();
             data.put("threadId", thread.getId());

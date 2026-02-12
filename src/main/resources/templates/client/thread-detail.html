@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{client/layouts/head :: head}"></head>
+<body>
+    <header th:replace="~{client/layouts/header :: header}"></header>
+    <main>
+        <div class="container mt-3">
+            <th:block th:replace="~{client/layouts/flash_toast :: noticeScript}"></th:block>
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <!-- Back button -->
+                    <div class="mb-3">
+                        <a href="/" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-arrow-left"></i> <span th:text="#{thread.detail.backButton}">Back</span>
+                        </a>
+                    </div>
+
+                    <!-- Thread Content -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <!-- Thread Header -->
+                            <div class="d-flex align-items-start mb-3">
+                                <img th:src="@{${'/avatar/' + thread.author.avatar}}" 
+                                     alt="Avatar" 
+                                     class="rounded-circle me-3"
+                                     style="width: 50px; height: 50px; object-fit: cover;"
+                                     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0" th:text="${thread.author.fullname ?: thread.author.username}"></h6>
+                                            <small class="text-muted">
+                                                <i class="fa fa-clock-o"></i>
+                                                <span th:text="${#temporals.format(thread.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                                            </small>
+                                        </div>
+                                        <!-- Thread Actions (Ellipsis Menu) -->
+                                        <div th:replace="~{client/components/thread-actions :: thread-actions(${thread}, ${userAuth})}"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thread Title -->
+                            <h2 class="mb-3" th:text="${thread.title}"></h2>
+
+                            <!-- Thread Content -->
+                            <div class="thread-content mb-3" th:utext="${thread.content}"></div>
+
+                            <!-- Thread Footer -->
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                                <div>
+                                    <span class="badge bg-secondary" th:text="${thread.topic.name}"></span>
+                                </div>
+                                <div class="text-muted">
+                                    <small>
+                                        <i class="fa fa-eye"></i> 
+                                        <span id="view-count">0</span> <span th:text="#{thread.detail.viewCount}">views</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <i class="fa fa-comments"></i> <span th:text="#{thread.detail.commentsTitle}">Comments</span> 
+                                <span class="badge bg-primary" id="comment-count">0</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Comment Input Component -->
+                            <div th:replace="~{client/components/comment-input :: comment-input(${thread.id}, ${userAuth})}"></div>
+                            
+                            <!-- Login prompt (if not logged in) -->
+                            <div th:replace="~{client/components/comment-input :: comment-login-prompt}"></div>
+                            
+                            <hr th:if="${userAuth != null}">
+
+                            <!-- Comments List -->
+                            <div id="comments-container">
+                                <div class="text-center text-muted py-4">
+                                    <div class="spinner-border" role="status">
+                                        <span class="visually-hidden" th:text="#{thread.detail.loading}">Loading...</span>
+                                    </div>
+                                    <p class="mt-2" th:text="#{thread.detail.loadingComments}">Loading comments...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Thread Modal -->
+        <div th:replace="~{client/components/edit-thread-modal :: edit-thread-modal(${topics})}"></div>
+        
+        <!-- JavaScript for Thread Detail Page -->
+        <script th:inline="javascript">
+            const threadId = [[${thread.id}]];
+            const isAuthenticated = [[${userAuth != null}]];
+            
+            // Pass i18n messages to JavaScript (including thread actions)
+            window.threadMessages = {
+                threadActionConfirmDelete: /*[[#{thread.action.confirmDelete}]]*/ 'Are you sure?',
+                threadActionDeleteSuccess: /*[[#{thread.action.deleteSuccess}]]*/ 'Deleted',
+                threadActionDeleteError: /*[[#{thread.action.deleteError}]]*/ 'Delete failed',
+                threadActionLoadError: /*[[#{thread.action.loadError}]]*/ 'Load failed',
+                commentPlaceholder: /*[[#{thread.detail.commentPlaceholder}]]*/ 'Write your comment...',
+                noComments: /*[[#{thread.detail.noComments}]]*/ 'No comments yet.',
+                errorLoadComments: /*[[#{thread.detail.errorLoadComments}]]*/ 'Unable to load comments.',
+                commentValidation: /*[[#{thread.detail.commentValidation}]]*/ 'Please enter comment content',
+                commentSending: /*[[#{thread.detail.commentSending}]]*/ 'Sending...',
+                commentSuccess: /*[[#{thread.detail.commentSuccess}]]*/ 'Comment added',
+                commentError: /*[[#{thread.detail.commentError}]]*/ 'Unable to send comment',
+                submitComment: /*[[#{thread.detail.submitComment}]]*/ 'Post comment',
+                timeJustNow: /*[[#{notification.time.justNow}]]*/ 'Just now',
+                timeMinutesAgo: /*[[#{notification.time.minutesAgo}]]*/ '{0} minutes ago',
+                timeHoursAgo: /*[[#{notification.time.hoursAgo}]]*/ '{0} hours ago',
+                timeDaysAgo: /*[[#{notification.time.daysAgo}]]*/ '{0} days ago'
+            };
+
+            // Load comments
+            function loadComments() {
+                $.ajax({
+                    url: '/api/comments',
+                    type: 'GET',
+                    data: { threadId: threadId },
+                    success: function(response) {
+                        if (response.status === 'ok' && response.data && response.data.comments) {
+                            renderComments(response.data.comments);
+                        } else {
+                            showNoComments();
+                        }
+                    },
+                    error: function() {
+                        $('#comments-container').html(`
+                            <div class="alert alert-danger">
+                                <i class="fa fa-exclamation-circle"></i>
+                                ${window.threadMessages.errorLoadComments}
+                            </div>
+                        `);
+                    }
+                });
+            }
+
+            // Render comments
+            function renderComments(comments) {
+                if (!comments || comments.length === 0) {
+                    showNoComments();
+                    return;
+                }
+
+                $('#comment-count').text(comments.length);
+
+                let html = '';
+                comments.forEach((comment, index) => {
+                    html += `
+                        <div class="comment-item mb-3 pb-3 ${index < comments.length - 1 ? 'border-bottom' : ''}" 
+                             id="comment-${comment.id}">
+                            <div class="d-flex align-items-start">
+                                <img src="/avatar/${comment.author.avatar}" 
+                                     alt="Avatar" 
+                                     class="rounded-circle me-3"
+                                     style="width: 40px; height: 40px; object-fit: cover;"
+                                     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <strong>${comment.author.fullname || comment.author.username}</strong>
+                                            <small class="text-muted ms-2">
+                                                <i class="fa fa-clock-o"></i>
+                                                ${formatDate(comment.createdAt)}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="comment-content">${comment.content}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                $('#comments-container').html(html);
+
+                // Scroll to comment if hash is present
+                if (window.location.hash) {
+                    setTimeout(() => {
+                        const commentId = window.location.hash;
+                        const commentElement = $(commentId);
+                        if (commentElement.length) {
+                            commentElement[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            commentElement.addClass('highlight-comment');
+                            setTimeout(() => {
+                                commentElement.removeClass('highlight-comment');
+                            }, 2000);
+                        }
+                    }, 300);
+                }
+            }
+
+            // Show no comments message
+            function showNoComments() {
+                $('#comment-count').text('0');
+                $('#comments-container').html(`
+                    <div class="text-center text-muted py-4">
+                        <i class="fa fa-comments-o fa-3x mb-3"></i>
+                        <p>${window.threadMessages.noComments}</p>
+                    </div>
+                `);
+            }
+
+            // Format date using TimeUtils
+            function formatDate(dateString) {
+                // Use TimeUtils if available
+                if (window.TimeUtils) {
+                    return window.TimeUtils.formatRelativeTime(dateString, window.threadMessages);
+                }
+                // Fallback
+                const date = new Date(dateString);
+                return date.toLocaleDateString();
+            }
+
+            // Note: Comment submission is now handled by comment.js using the comment-input component
+
+            // Load comments on page load
+            $(document).ready(function() {
+                loadComments();
+            });
+        </script>
+
+        <style>
+            .thread-content {
+                font-size: 1.1rem;
+                line-height: 1.8;
+            }
+
+            .comment-content {
+                line-height: 1.6;
+            }
+
+            .highlight-comment {
+                background-color: #fff3cd;
+                padding: 10px;
+                border-radius: 5px;
+                transition: background-color 0.3s ease;
+            }
+
+            .comment-item:hover {
+                background-color: #f8f9fa;
+            }
+
+            #comment-editor {
+                background: white;
+            }
+
+            .ql-toolbar {
+                border-top-left-radius: 5px;
+                border-top-right-radius: 5px;
+            }
+
+            .ql-container {
+                border-bottom-left-radius: 5px;
+                border-bottom-right-radius: 5px;
+            }
+        </style>
+        </div>
+    </main>
+    <footer th:replace="~{client/layouts/footer :: footer}"></footer>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/toast.js"></script>
+    <script src="/js/time-utils.js"></script>
+    <script src="/js/auth/authentication.js"></script>
+    <script src="/js/settings/settings.js"></script>
+    <script src="/js/quill-editor.js"></script>
+    <script src="/js/thread-actions.js"></script>
+    <script src="/js/comment.js"></script>
+    
+    <!-- WebSocket Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    
+    <!-- WebSocket Client -->
+    <script src="/js/websocket-client.js"></script>
+    <script src="/js/notification-ui.js"></script>
+</body>
+</html>
+
