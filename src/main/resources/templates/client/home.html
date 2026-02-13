@@ -84,16 +84,6 @@
                             <!-- Post Content -->
                             <div class="post-content mb-2" th:utext="${thread.content}"></div>
                             
-                            <style>
-                                .thread-title-link {
-                                    transition: color 0.2s;
-                                }
-                                .thread-title-link:hover {
-                                    color: #0d6efd !important;
-                                    text-decoration: underline !important;
-                                }
-                            </style>
-                            
                             <!-- Post Footer: Topic Tag -->
                             <div class="post-footer mt-3 pt-2 border-top">
                                 <span class="badge bg-secondary" th:text="${thread.topic.name}"></span>
@@ -115,9 +105,14 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Edit Thread Modal -->
     <div th:replace="~{client/components/edit-thread-modal :: edit-thread-modal(${topics})}"></div>
+    
+    <!-- Page specific styles -->
+    <link rel="stylesheet" th:href="@{/css/pages/home.css}">
+    
+    <!-- Data passing to JavaScript -->
     <script th:inline="javascript">
         // Pass userAuth to JavaScript if available
         /*[# th:if="${userAuth != null}"]*/
@@ -167,6 +162,13 @@
             commentUploadDeveloping: /*[[#{comment.uploadDeveloping}]]*/ 'File upload feature is under development'
         };
     </script>
+    
+    <!-- Renderer Scripts -->
+    <script th:src="@{/js/renderers/thread-card-renderer.js}"></script>
+    <script th:src="@{/js/renderers/comment-renderer.js}"></script>
+    
+    <!-- Page Scripts -->
+    <script th:src="@{/js/pages/home-page.js}"></script>
     <script th:src="@{/js/quill-editor.js}"></script>
     <script th:src="@{/js/thread-actions.js}"></script>
     <script th:src="@{/js/comment.js}"></script>

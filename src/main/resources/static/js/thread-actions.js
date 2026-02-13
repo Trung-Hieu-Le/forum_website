@@ -42,15 +42,24 @@ $(document).ready(function() {
                     $('#edit-thread-title').val(thread.title);
                     $('#edit-thread-topic').val(thread.topicId || thread.topic?.id);
                     
-                    // Set editor content
-                    if (window.editThreadEditor) {
-                        const delta = window.editThreadEditor.clipboard.convert(thread.content);
-                        window.editThreadEditor.setContents(delta);
+                    // Ensure editor is initialized before setting content
+                    function setEditorContent() {
+                        if (window.editThreadEditor) {
+                            // Convert HTML to Quill Delta format
+                            const delta = window.editThreadEditor.clipboard.convert(thread.content);
+                            window.editThreadEditor.setContents(delta);
+                        } else {
+                            // Retry after a short delay if editor not ready
+                            setTimeout(setEditorContent, 100);
+                        }
                     }
                     
-                    // Show modal
+                    // Show modal first
                     const modal = new bootstrap.Modal(document.getElementById('editThreadModal'));
                     modal.show();
+                    
+                    // Set editor content after modal is shown
+                    setEditorContent();
                 } else {
                     if (typeof showToast === 'function') {
                         const errorMsg = messages.threadActionLoadError || response.message || 'Unable to load post data';
@@ -126,7 +135,24 @@ $(document).ready(function() {
                     ]
                 }
             });
+            
+            // If thread content is already loaded, set it now
+            const threadId = $('#edit-thread-id').val();
+            if (threadId) {
+                // Content will be set by loadThreadForEdit after editor is ready
+                // This ensures editor exists when content is set
+            }
         }
+    });
+    
+    // Clear editor content when modal is hidden
+    $('#editThreadModal').on('hidden.bs.modal', function () {
+        if (window.editThreadEditor) {
+            window.editThreadEditor.setContents([]);
+        }
+        // Clear form
+        $('#edit-thread-form')[0].reset();
+        $('#edit-thread-id').val('');
     });
 
     // Handle update thread button click

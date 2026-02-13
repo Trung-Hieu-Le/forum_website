@@ -8,10 +8,7 @@
      th:attr="data-thread-id=${threadId}">
     <div class="d-flex align-items-start">
         <div class="comment-avatar-wrapper me-2">
-            <img th:src="@{${'/avatar/' + (userAuth.avatar != null ? userAuth.avatar : 'default-avatar.png')}}" 
-                 alt="Avatar" 
-                 class="comment-avatar rounded-circle"
-                 onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+            <span th:replace="~{client/components/avatar :: avatar(${userAuth}, 'comment-avatar rounded-circle', 32)}"></span>
         </div>
         <div class="comment-input-wrapper flex-grow-1 position-relative">
             <div class="comment-textarea-container">

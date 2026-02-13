@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Loading Spinner - Default size with optional message -->
+<div th:fragment="spinner(message)" class="text-center py-4">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <p th:if="${message != null}" class="mt-2 text-muted" th:text="${message}"></p>
+</div>
+
+<!-- Loading Spinner - Small size -->
+<div th:fragment="spinner-small(message)" class="text-center py-3">
+    <div class="spinner-border spinner-border-sm text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <p th:if="${message != null}" class="mt-2 text-muted small" th:text="${message}"></p>
+</div>
+
+<!-- Inline Loading Spinner - For buttons -->
+<span th:fragment="spinner-inline" class="spinner-border spinner-border-sm" role="status">
+    <span class="visually-hidden">Loading...</span>
+</span>
+
+<!-- Full Page Loading Overlay -->
+<div th:fragment="spinner-overlay(message)" 
+     class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+     style="background-color: rgba(0,0,0,0.5); z-index: 9999;">
+    <div class="text-center text-white">
+        <div class="spinner-border text-light mb-3" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p th:if="${message != null}" th:text="${message}"></p>
+    </div>
+</div>
+
+</html>
+

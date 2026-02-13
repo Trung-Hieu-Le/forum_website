@@ -116,9 +116,11 @@ $(document).ready(function() {
     function renderPost(thread) {
         const user = thread.user || {};
         const topic = thread.topic || {};
-        const avatar = user.avatar ? '/avatar/' + user.avatar : '/avatar/default-avatar.png';
+        const avatar = window.AvatarUtils ? window.AvatarUtils.getAvatarUrl(user) : '/avatar/default-avatar.png';
         const username = user.username || 'Unknown';
-        const createdAt = thread.createdAt ? formatDateTime(thread.createdAt) : '';
+        const createdAt = thread.createdAt 
+            ? (window.TimeUtils ? window.TimeUtils.formatFullDateTime(thread.createdAt) : formatDateTime(thread.createdAt))
+            : '';
         const canEdit = window.userAuth && window.userAuth.id === user.id;
         
         // Render ellipsis dropdown menu for thread actions
@@ -159,7 +161,7 @@ $(document).ready(function() {
         // Render comment input component
         let commentInput = '';
         if (window.userAuth) {
-            const userAvatar = window.userAuth.avatar ? '/avatar/' + window.userAuth.avatar : '/avatar/default-avatar.png';
+            const userAvatar = window.AvatarUtils ? window.AvatarUtils.getAvatarUrl(window.userAuth) : '/avatar/default-avatar.png';
             const placeholder = window.messages?.commentPlaceholder?.replace('{0}', window.userAuth.username) || `Comment as ${window.userAuth.username}...`;
             commentInput = `
                 <div class="comment-input-component mt-3 pt-3 border-top" data-thread-id="${thread.id}">
@@ -205,7 +207,7 @@ $(document).ready(function() {
                                  class="post-avatar rounded-circle me-3"
                                  onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
                             <div>
-                                <h6 class="mb-0 post-username">${escapeHtml(username)}</h6>
+                                <h6 class="mb-0 post-username">${window.HtmlUtils ? window.HtmlUtils.escapeHtml(username) : escapeHtml(username)}</h6>
                                 <small class="text-muted post-time">${createdAt}</small>
                             </div>
                         </div>
@@ -213,12 +215,12 @@ $(document).ready(function() {
                     </div>
                     <h5 class="post-title mb-2">
                         <a href="/thread/${thread.id}" class="text-decoration-none text-dark thread-title-link hover-underline">
-                            ${escapeHtml(thread.title || '')}
+                            ${window.HtmlUtils ? window.HtmlUtils.escapeHtml(thread.title || '') : escapeHtml(thread.title || '')}
                         </a>
                     </h5>
                     <div class="post-content mb-2">${thread.content || ''}</div>
                     <div class="post-footer mt-3 pt-2 border-top">
-                        <span class="badge bg-secondary">${escapeHtml(topic.name || '')}</span>
+                        <span class="badge bg-secondary">${window.HtmlUtils ? window.HtmlUtils.escapeHtml(topic.name || '') : escapeHtml(topic.name || '')}</span>
                     </div>
                     ${commentInput}
                 </div>
@@ -226,7 +228,7 @@ $(document).ready(function() {
         `;
     }
     
-    // Helper function to format datetime
+    // Helper function to format datetime (fallback if TimeUtils not loaded)
     function formatDateTime(dateString) {
         const date = new Date(dateString);
         const day = String(date.getDate()).padStart(2, '0');
@@ -237,8 +239,11 @@ $(document).ready(function() {
         return `${day}/${month}/${year} ${hours}:${minutes}`;
     }
     
-    // Helper function to escape HTML
+    // Helper function to escape HTML (fallback if HtmlUtils not loaded)
     function escapeHtml(text) {
+        if (window.HtmlUtils) {
+            return window.HtmlUtils.escapeHtml(text);
+        }
         const map = {
             '&': '&amp;',
             '<': '&lt;',

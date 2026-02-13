@@ -1,6 +1,11 @@
 $(document).ready(function() {
-    // Constants
-    const COMMENT_TRUNCATE_LENGTH = 250;
+    // Get constants
+    const COMMENT_TRUNCATE_LENGTH = window.AppConstants 
+        ? window.AppConstants.COMMENT.TRUNCATE_LENGTH 
+        : 250;
+    const TEXTAREA_MAX_HEIGHT = window.AppConstants
+        ? window.AppConstants.COMMENT.TEXTAREA_MAX_HEIGHT
+        : 200;
     
     // Function to render comment list using TimeUtils
     window.renderCommentList = function(comments, threadId) {
@@ -13,7 +18,7 @@ $(document).ready(function() {
         
         comments.forEach(function(comment) {
             const user = comment.user || comment.author || {};
-            const avatar = user.avatar ? '/avatar/' + user.avatar : '/avatar/default-avatar.png';
+            const avatar = window.AvatarUtils ? window.AvatarUtils.getAvatarUrl(user) : '/avatar/default-avatar.png';
             const username = user.username || user.fullname || 'Unknown';
             
             // Use TimeUtils for relative time formatting
@@ -21,7 +26,7 @@ $(document).ready(function() {
                 ? (window.TimeUtils ? window.TimeUtils.formatRelativeTime(comment.createdAt, messages) : comment.createdAt)
                 : '';
             
-            const content = escapeHtml(comment.content || '');
+            const content = window.HtmlUtils ? window.HtmlUtils.escapeHtml(comment.content || '') : escapeHtml(comment.content || '');
             const shouldTruncate = content.length > COMMENT_TRUNCATE_LENGTH;
             const showMoreText = messages.commentShowMore || 'Show more';
             const truncatedContent = shouldTruncate ? content.substring(0, COMMENT_TRUNCATE_LENGTH) + '...' : content;
@@ -57,8 +62,11 @@ $(document).ready(function() {
         return commentsHtml;
     };
 
-    // Helper function to escape HTML
+    // Helper function to escape HTML (fallback if HtmlUtils not loaded)
     function escapeHtml(text) {
+        if (window.HtmlUtils) {
+            return window.HtmlUtils.escapeHtml(text);
+        }
         if (!text) return '';
         const map = {
             '&': '&amp;',
@@ -70,7 +78,7 @@ $(document).ready(function() {
         return text.replace(/[&<>"']/g, m => map[m]);
     }
 
-    // Make functions globally available
+    // Make functions globally available (for backward compatibility)
     window.escapeHtml = escapeHtml;
 
     // Auto-resize textarea
@@ -82,8 +90,7 @@ $(document).ready(function() {
         // Auto-resize textarea
         $textarea.css('height', 'auto');
         const scrollHeight = $textarea[0].scrollHeight;
-        const maxHeight = 200; // Max height before scroll
-        $textarea.css('height', Math.min(scrollHeight, maxHeight) + 'px');
+        $textarea.css('height', Math.min(scrollHeight, TEXTAREA_MAX_HEIGHT) + 'px');
         
         // Enable/disable submit button
         const hasContent = $textarea.val().trim().length > 0;
@@ -123,7 +130,23 @@ $(document).ready(function() {
                     $btn.prop('disabled', true);
                     
                     // Reload comment list
-                    loadComments(threadId);
+                    // Check if we're on thread detail page
+                    if (window.threadDetailPage && typeof window.threadDetailPage.loadComments === 'function') {
+                        // Thread detail page - use its loadComments function
+                        window.threadDetailPage.loadComments();
+                    } else if (typeof loadComments === 'function') {
+                        // Home page - use global loadComments function
+                        loadComments(threadId);
+                    } else {
+                        // Fallback: reload page comments by finding the comment list container
+                        const $commentList = $(`.comment-list[data-thread-id="${threadId}"]`);
+                        if ($commentList.length > 0) {
+                            // Reload comments for this specific thread on home page
+                            if (typeof window.loadComments === 'function') {
+                                window.loadComments(threadId);
+                            }
+                        }
+                    }
                     
                     // Show success message
                     if (typeof showToast === 'function') {

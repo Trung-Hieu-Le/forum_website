@@ -36,7 +36,7 @@ $(document).ready(function() {
         // Fallback rendering
         const user = thread.user || {};
         const topic = thread.topic || {};
-        const avatar = user.avatar ? '/avatar/' + user.avatar : '/avatar/default-avatar.png';
+        const avatar = window.AvatarUtils ? window.AvatarUtils.getAvatarUrl(user) : '/avatar/default-avatar.png';
         const username = user.username || 'Unknown';
         const createdAt = thread.createdAt ? formatDateTime(thread.createdAt) : '';
         const canEdit = window.userAuth && window.userAuth.id === user.id;

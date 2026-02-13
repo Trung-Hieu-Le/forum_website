@@ -65,7 +65,9 @@ public class HomeController {
     public String threadDetail(@PathVariable Long id, Model model) {
         try {
             Thread thread = threadService.getThreadById(id);
+            List<Topic> topics = topicRepository.findAllByOrderByNameAsc();
             model.addAttribute("thread", thread);
+            model.addAttribute("topics", topics);
             model.addAttribute("title", thread.getTitle());
             return "client/thread-detail";
         } catch (Exception e) {
