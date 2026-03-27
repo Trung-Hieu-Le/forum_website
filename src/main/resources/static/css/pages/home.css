@@ -1,0 +1,39 @@
+/**
+ * Home Page Styles
+ */
+
+/* Thread title link hover effect */
+.thread-title-link {
+    transition: color 0.2s;
+}
+
+.thread-title-link:hover {
+    color: #0d6efd !important;
+    text-decoration: underline !important;
+}
+
+/* Post card styles */
+.post-card {
+    transition: box-shadow 0.2s;
+}
+
+.post-card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Post avatar */
+.post-avatar {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+}
+
+/* Loading indicator */
+#loading {
+    display: none;
+}
+
+#loading.show {
+    display: block;
+}
+

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Avatar Component - Simple avatar image with fallback -->
+<img th:fragment="avatar(user, cssClass, size)" 
+     th:src="@{${'/avatar/' + (user?.avatar ?: 'default-avatar.png')}}" 
+     alt="Avatar" 
+     th:class="${cssClass ?: 'rounded-circle'}"
+     th:width="${size}"
+     th:height="${size}"
+     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+
+<!-- Avatar Component - With username fallback for alt text -->
+<img th:fragment="avatar-with-alt(user, cssClass, size)" 
+     th:src="@{${'/avatar/' + (user?.avatar ?: 'default-avatar.png')}}" 
+     th:alt="${user?.username ?: 'Avatar'}" 
+     th:class="${cssClass ?: 'rounded-circle'}"
+     th:width="${size}"
+     th:height="${size}"
+     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+
+<!-- Avatar Component - Small size (24px) -->
+<img th:fragment="avatar-small(user)" 
+     th:src="@{${'/avatar/' + (user?.avatar ?: 'default-avatar.png')}}" 
+     alt="Avatar" 
+     class="rounded-circle"
+     width="24"
+     height="24"
+     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+
+<!-- Avatar Component - Medium size (40px) -->
+<img th:fragment="avatar-medium(user)" 
+     th:src="@{${'/avatar/' + (user?.avatar ?: 'default-avatar.png')}}" 
+     alt="Avatar" 
+     class="rounded-circle"
+     width="40"
+     height="40"
+     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+
+<!-- Avatar Component - Large size (50px) -->
+<img th:fragment="avatar-large(user)" 
+     th:src="@{${'/avatar/' + (user?.avatar ?: 'default-avatar.png')}}" 
+     alt="Avatar" 
+     class="rounded-circle"
+     width="50"
+     height="50"
+     onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+
+</html>
+

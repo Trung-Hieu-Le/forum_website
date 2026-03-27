@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Thread Actions Dropdown (Ellipsis Menu) - Unified fragment -->
+<div th:fragment="thread-actions(thread, userAuth)" class="thread-actions">
+    <!-- Support both thread.author and thread.user -->
+    <th:block th:with="threadUser=${thread.author != null ? thread.author : thread.user}">
+        <th:block th:if="${userAuth != null && threadUser != null && userAuth.id == threadUser.id}">
+            <div class="dropdown">
+            <button class="btn btn-sm btn-link text-muted p-0" 
+                    type="button" 
+                    th:id="'threadActions' + ${thread.id}"
+                    data-bs-toggle="dropdown" 
+                    aria-expanded="false">
+                <i class="fas fa-ellipsis-h"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" th:aria-labelledby="'threadActions' + ${thread.id}">
+                <li>
+                    <a class="dropdown-item edit-thread-btn" 
+                       href="#" 
+                       th:attr="data-thread-id=${thread.id}">
+                        <i class="fas fa-edit me-2"></i>
+                        <span th:text="#{thread.detail.editButton}">Edit</span>
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger delete-thread-btn" 
+                       href="#" 
+                       th:attr="data-thread-id=${thread.id}">
+                        <i class="fas fa-trash me-2"></i>
+                        <span th:text="#{thread.detail.deleteButton}">Delete</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        </th:block>
+    </th:block>
+</div>
+
+<!-- Legacy alias for backward compatibility -->
+<div th:fragment="thread-actions-home(thread, userAuth)" class="thread-actions">
+    <th:block th:replace="~{client/components/thread-actions :: thread-actions(${thread}, ${userAuth})}"></th:block>
+</div>
+
+</html>
+

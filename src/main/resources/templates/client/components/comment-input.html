@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Comment Input Component (Facebook style) -->
+<div th:fragment="comment-input(threadId, userAuth)" 
+     th:if="${userAuth != null}" 
+     class="comment-input-component mt-3 pt-3 border-top" 
+     th:attr="data-thread-id=${threadId}">
+    <div class="d-flex align-items-start">
+        <div class="comment-avatar-wrapper me-2">
+            <span th:replace="~{client/components/avatar :: avatar(${userAuth}, 'comment-avatar rounded-circle', 32)}"></span>
+        </div>
+        <div class="comment-input-wrapper flex-grow-1 position-relative">
+            <div class="comment-textarea-container">
+                <textarea class="comment-textarea form-control" 
+                          th:placeholder="#{comment.placeholder(${userAuth.username})}"
+                          th:attr="data-thread-id=${threadId}"
+                          rows="1"></textarea>
+                <div class="comment-textarea-actions">
+                    <button type="button" 
+                            class="comment-action-btn" 
+                            th:title="#{comment.emojiButton}"
+                            data-bs-toggle="tooltip">
+                        <i class="far fa-smile"></i>
+                    </button>
+                    <button type="button" 
+                            class="comment-action-btn" 
+                            th:title="#{comment.imageButton}"
+                            data-bs-toggle="tooltip">
+                        <i class="far fa-image"></i>
+                    </button>
+                    <input type="file" 
+                           class="comment-file-input d-none" 
+                           accept="image/*"
+                           th:attr="data-thread-id=${threadId}">
+                    <button type="button" 
+                            class="comment-submit-btn" 
+                            th:attr="data-thread-id=${threadId}"
+                            disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Login prompt for comment (if not logged in) -->
+<div th:fragment="comment-login-prompt" 
+     th:if="${userAuth == null}" 
+     class="comment-login-prompt mt-3 pt-3 border-top">
+    <div class="alert alert-info mb-0">
+        <i class="fa fa-info-circle"></i>
+        <span th:utext="#{thread.detail.loginPrompt}">Please log in to comment.</span>
+    </div>
+</div>
+
+</html>
+

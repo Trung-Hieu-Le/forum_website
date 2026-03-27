@@ -1,21 +1,178 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{client/layouts/base}">
 <div th:fragment="content">
-    <h1>Forum Threads</h1>
-    <div id="thread-list">
-        <div th:each="thread : ${threads}" class="card mb-3">
-            <div class="card-body">
-                <h5 class="card-title" th:text="${thread.title}"></h5>
-                <p class="card-text" th:text="${thread.content}"></p>
-                <p class="card-text"><small class="text-muted">Topic: <span th:text="${thread.topic.name}"></span> |
-                        Posted on <span
-                            th:text="${#temporals.format(thread.createdAt, 'yyyy-MM-dd HH:mm')}"></span></small></p>
+    <div class="home-container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-7">
+                <!-- Create Post Form (only show if logged in) -->
+                <th:block th:if="${userAuth != null}">
+                    <div class="create-post-card card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <form id="create-post-form">
+                                <div class="mb-3">
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="post-title" 
+                                           th:placeholder="#{home.post.title.placeholder}"
+                                           required>
+                                </div>
+                                <div class="mb-3">
+                                    <div id="post-editor" style="min-height: 150px;"></div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <select class="form-select form-select-sm" id="post-topic" style="width: auto; display: inline-block;" required>
+                                            <option value="" th:text="#{home.post.topic.placeholder}">Choose topic...</option>
+                                            <option th:each="topic : ${topics}" 
+                                                    th:value="${topic.id}" 
+                                                    th:text="${topic.name}"></option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" id="submit-post-btn">
+                                        <i class="fas fa-paper-plane me-2"></i><span th:text="#{home.post.submit}">Post</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </th:block>
+                
+                <!-- Login Prompt (show if not logged in) -->
+                <th:block th:if="${userAuth == null}">
+                    <div class="login-prompt-card card mb-3 shadow-sm">
+                        <div class="card-body text-center py-4">
+                            <i class="fas fa-lock fa-2x text-muted mb-3"></i>
+                            <p class="mb-3 text-muted" th:text="#{home.login.required}">You need to log in to create a post</p>
+                            <a href="/login" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i><span th:text="#{navbar.login}">Login</span>
+                            </a>
+                            <span class="mx-2 text-muted" th:text="#{home.login.or}">or</span>
+                            <a href="/register" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus me-2"></i><span th:text="#{navbar.register}">Register</span>
+                            </a>
+                        </div>
+                    </div>
+                </th:block>
+
+                <div id="thread-list">
+                    <div th:each="thread : ${threads}" class="post-card card mb-3 shadow-sm" th:attr="data-thread-id=${thread.id}">
+                        <div class="card-body">
+                            <!-- Post Header: Avatar, Username, Time, Actions -->
+                            <div class="post-header d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center">
+                                    <img th:src="@{${'/avatar/' + (thread.user.avatar != null ? thread.user.avatar : 'default-avatar.png')}}" 
+                                         alt="Avatar" 
+                                         class="post-avatar rounded-circle me-3"
+                                         onerror="this.onerror=null;this.src='/avatar/default-avatar.png'">
+                                    <div>
+                                        <h6 class="mb-0 post-username" th:text="${thread.user.username}"></h6>
+                                        <small class="text-muted post-time" 
+                                               th:text="${#temporals.format(thread.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <!-- Thread Actions (Ellipsis Menu) -->
+                                <div th:replace="~{client/components/thread-actions :: thread-actions-home(${thread}, ${userAuth})}"></div>
+                            </div>
+                            
+                            <!-- Post Title -->
+                            <h5 class="post-title mb-2">
+                                <a th:href="@{/thread/{id}(id=${thread.id})}" 
+                                   th:text="${thread.title}"
+                                   class="text-decoration-none text-dark thread-title-link hover-underline"></a>
+                            </h5>
+                            
+                            <!-- Post Content -->
+                            <div class="post-content mb-2" th:utext="${thread.content}"></div>
+                            
+                            <!-- Post Footer: Topic Tag -->
+                            <div class="post-footer mt-3 pt-2 border-top">
+                                <span class="badge bg-secondary" th:text="${thread.topic.name}"></span>
+                            </div>
+                            
+                            <!-- Comment Input Component -->
+                            <div th:replace="~{client/components/comment-input :: comment-input(${thread.id}, ${userAuth})}"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Loading indicator -->
+                <div id="loading" class="text-center py-4" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted" th:text="#{home.post.loading}">Loading more posts...</p>
+                </div>
             </div>
         </div>
     </div>
-    <div id="loading" class="text-center" style="display: none;">
-        <p>Loading more threads...</p>
-    </div>
+
+    <!-- Edit Thread Modal -->
+    <div th:replace="~{client/components/edit-thread-modal :: edit-thread-modal(${topics})}"></div>
+    
+    <!-- Page specific styles -->
+    <link rel="stylesheet" th:href="@{/css/pages/home.css}">
+    
+    <!-- Data passing to JavaScript -->
+    <script th:inline="javascript">
+        // Pass userAuth to JavaScript if available
+        /*[# th:if="${userAuth != null}"]*/
+        window.userAuth = {
+            id: /*[[${userAuth.id}]]*/ null,
+            username: /*[[${userAuth.username}]]*/ '',
+            fullname: /*[[${userAuth.fullname}]]*/ '',
+            avatar: /*[[${userAuth.avatar}]]*/ null
+        };
+        /*[/]*/
+        /*[# th:if="${userAuth == null}"]*/
+        window.userAuth = null;
+        /*[/]*/
+        window.currentPage = /*[[${currentPage}]]*/ 0;
+        window.totalPages = /*[[${totalPages}]]*/ 0;
+        
+        // Pass locale messages to JavaScript (including thread actions)
+        window.messages = {
+            threadActionConfirmDelete: /*[[#{thread.action.confirmDelete}]]*/ 'Are you sure?',
+            threadActionDeleteSuccess: /*[[#{thread.action.deleteSuccess}]]*/ 'Deleted',
+            threadActionDeleteError: /*[[#{thread.action.deleteError}]]*/ 'Delete failed',
+            threadActionLoadError: /*[[#{thread.action.loadError}]]*/ 'Load failed',
+            postTitlePlaceholder: /*[[#{home.post.title.placeholder}]]*/ 'Post title...',
+            postTopicPlaceholder: /*[[#{home.post.topic.placeholder}]]*/ 'Choose topic...',
+            postSubmit: /*[[#{home.post.submit}]]*/ 'Post',
+            postSubmitLoading: /*[[#{home.post.submit.loading}]]*/ 'Posting...',
+            postEditorPlaceholder: /*[[#{home.post.editor.placeholder}]]*/ 'Write something...',
+            postEdit: /*[[#{home.post.edit}]]*/ 'Edit',
+            postValidationTitleRequired: /*[[#{home.post.validation.title.required}]]*/ 'Please enter post title',
+            postValidationTopicRequired: /*[[#{home.post.validation.topic.required}]]*/ 'Please select a topic',
+            postSuccess: /*[[#{home.post.success}]]*/ 'Post created successfully!',
+            postError: /*[[#{home.post.error}]]*/ 'An error occurred',
+            postErrorCreate: /*[[#{home.post.error.create}]]*/ 'An error occurred while creating post',
+            postEmpty: /*[[#{home.post.empty}]]*/ 'No posts yet',
+            postErrorLoad: /*[[#{home.post.error.load}]]*/ 'Unable to load post list',
+            postUpdateSuccess: /*[[#{home.post.update.success}]]*/ 'Post updated successfully!',
+            postUpdateError: /*[[#{home.post.update.error}]]*/ 'An error occurred while updating post',
+            postUpdateSubmit: /*[[#{home.post.update.submit}]]*/ 'Update',
+            postUpdateSubmitLoading: /*[[#{home.post.update.submit.loading}]]*/ 'Updating...',
+            commentSuccess: /*[[#{comment.success}]]*/ 'Comment posted!',
+            commentError: /*[[#{comment.error}]]*/ 'Error posting comment',
+            commentPlaceholder: /*[[#{comment.placeholder('username')}]]*/ 'Comment as username...',
+            commentShowMore: /*[[#{comment.showMore}]]*/ 'Show more',
+            commentShowLess: /*[[#{comment.showLess}]]*/ 'Show less',
+            commentEmojiButton: /*[[#{comment.emojiButton}]]*/ 'Emoji',
+            commentImageButton: /*[[#{comment.imageButton}]]*/ 'Choose file',
+            commentUploadDeveloping: /*[[#{comment.uploadDeveloping}]]*/ 'File upload feature is under development'
+        };
+    </script>
+    
+    <!-- Renderer Scripts -->
+    <script th:src="@{/js/renderers/thread-card-renderer.js}"></script>
+    <script th:src="@{/js/renderers/comment-renderer.js}"></script>
+    
+    <!-- Page Scripts -->
+    <script th:src="@{/js/pages/home-page.js}"></script>
+    <script th:src="@{/js/quill-editor.js}"></script>
+    <script th:src="@{/js/thread-actions.js}"></script>
+    <script th:src="@{/js/comment.js}"></script>
+    <script th:src="@{/js/home.js}"></script>
     <script th:src="@{/js/infinite-scroll.js}"></script>
 </div>
 </html>

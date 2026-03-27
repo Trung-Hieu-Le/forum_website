@@ -1,0 +1,51 @@
+/**
+ * Thread Detail Page Styles
+ */
+
+/* Thread content */
+.thread-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+/* Comment content */
+.comment-content {
+    line-height: 1.6;
+}
+
+/* Highlight comment animation */
+.highlight-comment {
+    background-color: #fff3cd;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+/* Comment item hover */
+.comment-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Comment editor */
+#comment-editor {
+    background: white;
+}
+
+/* Quill editor styling */
+.ql-toolbar {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+}
+
+.ql-container {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
+/* Comment avatar */
+.comment-avatar {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+}
+
